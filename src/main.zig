@@ -64,13 +64,39 @@ const std = @import("std");
 // 07: You wish to install a plain text document from a remote server at the LAN server path `192.168.1.10/document.txt`.
 //     You do not need to verify its contents or make it executable, but do need to make a shortcut to it.
 //     What are the minimum necessary Roles for the Scrypt to require?
-// Fetch Install Link
+// Fetch, Install, & Link
 //
 // 08: The developer of esteemed image editing program `GraphicDesignIsMyPassion` was originally distributed as a Scrypt
 //     containing an uncompressed executable. However, the developer decided to change distribution to move the executable
 //     inside a ZIP archive. If the Scrypt is obtainable by the same methods, which Role needs an Actor capable of handling
 //     the new file format?
 // Install
+//
+// 09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You
+//     also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to the
+//     executable.
+//     A) What is the Scrypt name?
+// penguin
+//     B) Which Role obtains the .tar.gz file from the FTP server?
+// Fetch
+//     C) Which Role verifies the checksum?
+// Integrity
+//     D) Which Role extracts the contents?
+// Install
+//     E) Which Role creates the symlink?
+// Link
+//     F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly
+//        implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from
+//        an FTP server. Construct a sequence of steps you would need to take so that you could install `penguin`, beginning
+//        with this current configuration.
+//        
+//        a: Install the .tar.gz Install Actor using ScryptKyddy
+//        b: Install `penguin` using ScryptKyddy
+//        c: Install another ZIP-extracting Actor using ScryptKyddy
+//        d: Obtain an FTP Fetch Actor through an available Catalogue
+//        e: Modify ScryptKyddy source code to support FTP
+// dab
+//        
 
 pub fn main(init: std.process.Init) !void {
 
