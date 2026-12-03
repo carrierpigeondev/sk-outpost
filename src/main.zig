@@ -34,6 +34,43 @@ const std = @import("std");
 //
 // Optionally, a Scrypt can require the Integrity Role, which verifies the Scrypt contents, such as with a checksum, or
 // the Link Role, which, such as in the case of a program, give the Scrypt a symlink, shortcut, or executable permissions.
+//
+//
+//
+// ok, first some basic reading comphrension to make sure you understand the basics:
+//
+// 01: What does ScryptKyddy install?
+// Scrypts
+//
+// 02: What is responsible for performing an operation in ScryptKyddy?
+// Actor
+//
+// 03: What is an operation performed by an Actor called?
+// Role
+//
+// 04: True or false: All Scrypts are executable programs
+// False
+//
+// 05: Suppose a Scrypt definition in a Catalogue only requires the Fetch Role, but no others are defined.
+//     Which essential Role is missing?
+// Install
+//
+// 06: A Scrypt's contents are successfully fetched, but they do not match the checksum defined in the Catalogue.
+//     Which Role is intended to detect this problem?
+// Integrity
+// Note: Did you know that the Integrity Role will also halt ScryptKyddy when an Integrity Role reports failure to protect
+//       your system?
+//
+// 07: You wish to install a plain text document from a remote server at the LAN server path `192.168.1.10/document.txt`.
+//     You do not need to verify its contents or make it executable, but do need to make a shortcut to it.
+//     What are the minimum necessary Roles for the Scrypt to require?
+// Fetch Install Link
+//
+// 08: The developer of esteemed image editing program `GraphicDesignIsMyPassion` was originally distributed as a Scrypt
+//     containing an uncompressed executable. However, the developer decided to change distribution to move the executable
+//     inside a ZIP archive. If the Scrypt is obtainable by the same methods, which Role needs an Actor capable of handling
+//     the new file format?
+// Install
 
 pub fn main(init: std.process.Init) !void {
 
