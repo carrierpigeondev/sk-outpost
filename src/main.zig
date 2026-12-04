@@ -55,7 +55,25 @@ pub fn main(init: std.process.Init) !void {
 
 pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
     dw.write("Welcome to chapter 2 of the ScryptKyddy Interactive Tutorial! :)\n");
-    _ = points; _ = init;
+
+    dw.write("(Instructions to download ScryptKyddy)\n");
+    dw.write("(Similar expository information for actually doing things like `scryptkyddy !bootstrap` and `scryptkyddy program` or `scryptkyddy catalogue@Catalogue`-- add after checkin, before critique)\n");
+
+    dw.write("This part of the interactive tutorial will require you to report flags from program output, setting up ScryptKyddy in such ways to access the programs.\n");
+    dw.write("Your flags will be in the format similar to sk{c8e1b57f80b99ef92d4271cef550847d} where 'sk' prefixes a random MD5 hash betwixt curly braces.\n");
+    dw.write("Answer each question with the full flag, including the prefix and braces.\n");
+
+    if (try (Question {
+        .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (url goes here). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n> ",
+        .answers = &.{"sk{2b9aafdb63ea2ae0970630e62e445677}"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "02: Now that you've added the Outpost Catalogue, you also have a program available called 'bakdoor'. Installing this program may result in an error due to a misconfiguration in Integrity role of the Catalogue itself. Correct your local version of the Catalogue so that the program installs.\nInstall this program and run it to receive the flag.\b>  ",
+        .answers = &.{"sk{8a608b584168c1b3bce359856b6f0f17}"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
 }
 
 pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
