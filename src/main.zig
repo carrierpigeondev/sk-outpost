@@ -4,6 +4,17 @@ const DelayedWriteStruct = dwrite.DelayedWriteStruct;
 const qbank = @import("qbank.zig");
 const Question = qbank.Question;
 
+// todo: not impl;
+//
+// 2.03; Scrypt in Catalogue points to wrong location, correct it by going to the GitHub repository and getting the right URL.
+// 2.04; Program distributed as a ZIP, but do not have a ZIP actor. Point to a Catalogue that has a ZIP extraction install actor.
+// 2.05; Program installs properly, but cannot be invoked from the terminal by its name. Must add own link role to the Scrypt so that it can run.
+// 2.06; Two Catalogues provide Scrypts with the same name. Requires user to investigate and configure so that the proper one is prioritized.
+// 2.07; Text document Scrypt, contains the flag
+//
+// 3.01; provide a remote url and name of program, no Catalogue given to user defines it. Create a Scrypt definition in your own Catalogue that allows you to install it with ScryptKyddy.
+// 3.02; 
+
 pub fn main(init: std.process.Init) !void {
     var points: usize = 0;
 
