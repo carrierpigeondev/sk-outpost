@@ -15,12 +15,24 @@ const Question = qbank.Question;
 // 3.01; provide a remote url and name of program, no Catalogue given to user defines it. Create a Scrypt definition in your own Catalogue that allows you to install it with ScryptKyddy.
 // 3.02; 
 
+pub fn correct(dw: DelayedWriteStruct, points: *usize, amount: usize) !void {
+    points.* += amount;
+    var buffer: [1024]u8 = undefined;
+    dw.write(try std.fmt.bufPrint(&buffer, "Correct! You earned {} points :)\n", .{points.*}));
+}
+
 pub fn main(init: std.process.Init) !void {
+    const argv = try init.minimal.args.toSlice(init.arena.allocator());
+    var ms_delay: i64 = 50;
+    if (argv.len > 1) {
+        ms_delay = try std.fmt.parseInt(i64, argv[1], 10);
+    }
+
     var points: usize = 0;
 
     const dw = DelayedWriteStruct {
         .io = init.io,
-        .ms = 65,
+        .ms = ms_delay,
         .punctuations = &.{
             .{ .char = ',', .x = 4 },
             .{ .char = ';', .x = 4 },
@@ -78,13 +90,13 @@ pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !voi
         .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (url goes here). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n> ",
         .answers = &.{"sk{2b9aafdb63ea2ae0970630e62e445677}"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
-        .prompt = "02: Now that you've added the Outpost Catalogue, you also have a program available called 'bakdoor'. Installing this program may result in an error due to a misconfiguration in Integrity role of the Catalogue itself. Correct your local version of the Catalogue so that the program installs.\nInstall this program and run it to receive the flag.\b>  ",
+        .prompt = "02: Now that you've added the Outpost Catalogue, you also have a program available called 'bakdoor'. Installing this program may result in an error due to a misconfiguration in Integrity role of the Catalogue itself. Correct your local version of the Catalogue so that the program installs.\nInstall this program and run it to receive the flag.\n>  ",
         .answers = &.{"sk{8a608b584168c1b3bce359856b6f0f17}"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 }
 
 pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
@@ -126,88 +138,88 @@ pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !voi
 
     if (try (Question {
         .prompt = "01: What does ScryptKyddy install?\n> ",
-        .answers = &.{"scrypts"},
+        .answers = &.{"scrypts", "scrypt"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
         .prompt = "02: What is responsible for performing an operation in ScryptKyddy?\n> ",
-        .answers = &.{"actor"},
+        .answers = &.{"actors", "actor"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
         .prompt = "03: What is an operation performed by an Actor called?\n> ",
-        .answers = &.{"role"},
+        .answers = &.{"roles", "role"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
         .prompt = "04: True or false: All Scrypts are executable programs\n> ",
         .answers = &.{"false"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
         .prompt = "05: Suppose a Scrypt definition in a Catalogue only requires the Fetch Role, but no others are defined.\nWhich essential Role is missing?\n> ",
         .answers = &.{"install"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 10;
+    }).until_correct(init.io)) try correct(dw, points, 10);
 
     if (try (Question {
         .prompt = "06: A Scrypt's contents are successfully fetched, but they do not match the checksum defined in the Catalogue.\nWhich Role is intended to detect this problem?\n> ",
         .answers = &.{"integrity"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 25;
+    }).until_correct(init.io)) try correct(dw, points, 25);
     dw.write("Fun fact: The Integrity Role will also halt ScryptKyddy when an Integrity Role reports failure to protect your system.\n");
 
     if (try (Question {
         .prompt = "07: You wish to install a plain text document from a remote server at the LAN server path `http://192.168.1.10/remote-document.txt`. You decide you do not need to verify its contents or make it executable, but do need to make a shortcut to it.\nWhich Role is not necessary for the Scrypt in the Catalogue to require?\n> ",
         .answers = &.{"integrity"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 25;
+    }).until_correct(init.io)) try correct(dw, points, 25);
     dw.write("Note: As such, you would need Fetch, Install, and Link Roles.\n");
 
     if (try (Question {
         .prompt = "08: The developer of esteemed image editing program `GraphicDesignIsMyPassion` was originally distributed as a Scrypt containing an uncompressed executable. However, the developer decided to change distribution to move the executable inside a ZIP archive.\nIf the Scrypt is obtainable by the same methods as before the change, which Role needs an Actor capable of handling the new file format?\n> ",
         .answers = &.{"install"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 25;
+    }).until_correct(init.io)) try correct(dw, points, 25);
 
     dw.write("09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to an executable file.\n");
     if (try (Question {
         .prompt = "A) What is the Scrypt name?\n",
         .answers = &.{"penguin"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 5;
+    }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "B) Which Role obtains the .tar.gz file from the FTP server?",
-        .answers = &.{"fetch"},
-        .dw = dw,
-    }).until_correct(init.io)) points.* += 5;
-
-    if (try (Question {
-        .prompt = "C) Which Role verifies the checksum?",
+        .prompt = "B) Which Role verifies the checksum?",
         .answers = &.{"integrity"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 5;
+    }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "D) Which Role extracts the contents?",
-        .answers = &.{"install"},
+        .prompt = "C) Which Role obtains the .tar.gz file from the FTP server?",
+        .answers = &.{"fetch"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 5;
+    }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "E) Which Role creates the symlink?",
+        .prompt = "D) Which Role creates the symlink?",
         .answers = &.{"link"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 5;
+    }).until_correct(init.io)) try correct(dw, points, 5);
+
+    if (try (Question {
+        .prompt = "E) Which Role extracts the contents?",
+        .answers = &.{"install"},
+        .dw = dw,
+    }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
         .prompt = "F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from an FTP server.\nConstruct a sequence of steps (letters in sequence, e.g., abc) you would need to take so that you could install `penguin`, beginning with the current configuration.\na: Install the .tar.gz Install Actor using ScryptKyddy\nb: Install `penguin` using ScryptKyddy\nc: Install another ZIP-extracting Actor using ScryptKyddy\nd: Obtain an FTP Fetch Actor through an available Catalogue\ne: Modify ScryptKyddy source code to support FTP\n> ",
         .answers = &.{"dab"},
         .dw = dw,
-    }).until_correct(init.io)) points.* += 50;
+    }).until_correct(init.io)) try correct(dw, points, 50);
 }
