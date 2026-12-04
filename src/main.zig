@@ -1,103 +1,184 @@
 const std = @import("std");
-
-// text:
-// Welcome to the ScryptKyddy Interactive Tutorial!
-// Through this *experience* you will learn how to use ScryptKyddy, setup your own environment to download programs,
-// and fix configuration to test your understanding.
-// By answering questions and solving puzzles (through making changes to your system) you will receive points.
-// 
-// and points are cool.
-// or something.
-//
-// anyhow, before you begin to make changes to this system, it would probably be a good idea to understand what
-// ScryptKyddy actually is.
-//
-//
-// ScryptKyddy is an unconventional package manager that delegates package-management operations to interchangeable
-// bits of code called Actors.
-//
-// It is vitally important to understand that ScryptKyddy doesn't install 'packages' in the traditional sense, but
-// instead Scrypts, which are not always executable programs.
-// 
-// To define some terms:
-// A Catalogue is a collection of Scrypt definitions.
-// An Actor is an executable bit of code (an external file, or functions built into ScryptKyddy itself) to perform:
-// Roles. A Role is an operation that an Actor implements (will be elaborated upon).
-//
-// Both Catalogues and Actors are types of Scrypts, and are installed with ScryptKyddy itself.
-//
-// A Scrypt definition in a Catalogue defines its name, its source (a location from where the Scrypt is obtained), as
-// well as the Roles which the Scrypt requires and the Actors that implement them.
-//
-// There are only two essential Roles that all Scrypts must require: Fetch and Install. The Fetch Role obtains the
-// Scrypt contents from the defined source, and the Install Role writes or extracts the Scrypt contents to the system.
-//
-// Optionally, a Scrypt can require the Integrity Role, which verifies the Scrypt contents, such as with a checksum, or
-// the Link Role, which, such as in the case of a program, give the Scrypt a symlink, shortcut, or executable permissions.
-//
-//
-//
-// ok, first some basic reading comphrension to make sure you understand the basics:
-//
-// 01: What does ScryptKyddy install?
-// Scrypts
-//
-// 02: What is responsible for performing an operation in ScryptKyddy?
-// Actor
-//
-// 03: What is an operation performed by an Actor called?
-// Role
-//
-// 04: True or false: All Scrypts are executable programs
-// False
-//
-// 05: Suppose a Scrypt definition in a Catalogue only requires the Fetch Role, but no others are defined.
-//     Which essential Role is missing?
-// Install
-//
-// 06: A Scrypt's contents are successfully fetched, but they do not match the checksum defined in the Catalogue.
-//     Which Role is intended to detect this problem?
-// Integrity
-// Note: Did you know that the Integrity Role will also halt ScryptKyddy when an Integrity Role reports failure to protect
-//       your system?
-//
-// 07: You wish to install a plain text document from a remote server at the LAN server path `192.168.1.10/document.txt`.
-//     You do not need to verify its contents or make it executable, but do need to make a shortcut to it.
-//     What are the minimum necessary Roles for the Scrypt to require?
-// Fetch, Install, & Link
-//
-// 08: The developer of esteemed image editing program `GraphicDesignIsMyPassion` was originally distributed as a Scrypt
-//     containing an uncompressed executable. However, the developer decided to change distribution to move the executable
-//     inside a ZIP archive. If the Scrypt is obtainable by the same methods, which Role needs an Actor capable of handling
-//     the new file format?
-// Install
-//
-// 09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You
-//     also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to the
-//     executable.
-//     A) What is the Scrypt name?
-// penguin
-//     B) Which Role obtains the .tar.gz file from the FTP server?
-// Fetch
-//     C) Which Role verifies the checksum?
-// Integrity
-//     D) Which Role extracts the contents?
-// Install
-//     E) Which Role creates the symlink?
-// Link
-//     F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly
-//        implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from
-//        an FTP server. Construct a sequence of steps you would need to take so that you could install `penguin`, beginning
-//        with this current configuration.
-//        
-//        a: Install the .tar.gz Install Actor using ScryptKyddy
-//        b: Install `penguin` using ScryptKyddy
-//        c: Install another ZIP-extracting Actor using ScryptKyddy
-//        d: Obtain an FTP Fetch Actor through an available Catalogue
-//        e: Modify ScryptKyddy source code to support FTP
-// dab
-//        
+const dwrite = @import("dwrite.zig");
+const DelayedWriteStruct = dwrite.DelayedWriteStruct;
+const qbank = @import("qbank.zig");
+const Question = qbank.Question;
 
 pub fn main(init: std.process.Init) !void {
+    var points: usize = 0;
 
+    const dw = DelayedWriteStruct {
+        .io = init.io,
+        .ms = 65,
+        .punctuations = &.{
+            .{ .char = ',', .x = 4 },
+            .{ .char = ';', .x = 4 },
+            .{ .char = '.', .x = 8 },
+            .{ .char = '?', .x = 8 },
+            .{ .char = '!', .x = 8 },
+        },
+    };
+
+    const chapters = .{
+        ch01,
+    };
+
+    var buffer: [1024]u8 = undefined;
+
+    while (true) {
+        dw.write("\n=== ScryptKyddy ===\n\n");
+
+        inline for (chapters, 1..) |_, i| {
+            dw.write(std.fmt.comptimePrint("  {d}. Chapter {d:0>2}\n", .{ i, i }));
+        }
+
+        dw.write("\n  0. Exit Tutorial\n\n");
+        dw.write("Select a chapter: ");
+
+        var stdin_buffer: [1024]u8 = undefined;
+        var stdin = std.Io.File.stdin().reader(init.io, &stdin_buffer);
+
+        const line = try stdin.interface.takeDelimiter('\n') orelse break;
+        const selection = std.mem.trim(u8, line, " \r\t");
+
+        const chapter = std.fmt.parseInt(usize, selection, 10) catch { dw.write("Invalid selection.\n"); continue; };
+
+        if (chapter == 0) break;
+        if (chapter > chapters.len) { dw.write("Chapter unavailable.\n"); continue; }
+        inline for (chapters, 1..) |run, i| { if (chapter == i) { try run(&points, dw, init); }}
+        dw.write(try std.fmt.bufPrint(&buffer, "\nChapter {d:0>2} done. You have {d} points!\n", .{ chapter, points }));
+    }
+
+    dw.write(try std.fmt.bufPrint(&buffer, "\nTutorial exited. Total points: {d}\n", .{points},
+    ));
+}
+
+pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
+    dw.write("Welcome to chapter 2 of the ScryptKyddy Interactive Tutorial! :)\n");
+    _ = points; _ = init;
+}
+
+pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
+    dw.write(
+        \\Welcome to the ScryptKyddy Interactive Tutorial!
+        \\
+        \\Through this *experience* you will learn how to use ScryptKyddy, setup your own environment to download programs, and fix configuration to test your understanding.
+        \\
+        \\By answering questions and solving puzzles (through making changes to your system) you will receive points.
+        \\and points are cool :D ...
+        \\
+        \\anyhow, before you begin to make changes to this system, it would probably be a good idea to understand what ScryptKyddy actually is.
+        \\
+        \\ScryptKyddy is an unconventional package manager that delegates package-management operations to interchangeable bits of code called Actors.
+        \\
+        \\It is vitally important to understand that ScryptKyddy doesn't install 'packages' in the traditional sense, but instead Scrypts, which are not always executable programs.
+        \\
+        \\To define some terms:
+        \\- A Catalogue is a collection of Scrypt definitions.
+        \\- An Actor is an executable bit of code (an external file, or functions built into ScryptKyddy itself) to perform Roles.
+        \\- A Role is an operation that an Actor implements (will be elaborated upon).
+        \\
+        \\Both Catalogues and Actors are types of Scrypts, and are installed with ScryptKyddy itself.
+        \\
+        \\A Scrypt definition in a Catalogue defines its name, its source (a location from where the Scrypt is obtained), as well as the Roles which the Scrypt requires and the Actors that implement them.
+        \\
+        \\There are only two essential Roles that all Scrypts must require: Fetch and Install. The Fetch Role obtains the Scrypt contents from the defined source, and the Install Role writes or extracts the Scrypt contents to the system.
+        \\
+        \\Optionally, a Scrypt can require the Integrity Role, which verifies the Scrypt contents, such as with a checksum, or the Link Role, which, such as in the case of a program, give the Scrypt a symlink, shortcut, or executable permissions.
+        \\
+        \\
+        ,
+    );
+
+    dw.write("Press enter to continue...");
+    try dwrite.wait_on_user(init.io);
+
+    dw.write("ok, before going into actually using ScryptKyddy, lets make sure you understand the basics\n\n");
+
+    if (try (Question {
+        .prompt = "01: What does ScryptKyddy install?\n> ",
+        .answers = &.{"scrypts"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "02: What is responsible for performing an operation in ScryptKyddy?\n> ",
+        .answers = &.{"actor"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "03: What is an operation performed by an Actor called?\n> ",
+        .answers = &.{"role"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "04: True or false: All Scrypts are executable programs\n> ",
+        .answers = &.{"false"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "05: Suppose a Scrypt definition in a Catalogue only requires the Fetch Role, but no others are defined.\nWhich essential Role is missing?\n> ",
+        .answers = &.{"install"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 10;
+
+    if (try (Question {
+        .prompt = "06: A Scrypt's contents are successfully fetched, but they do not match the checksum defined in the Catalogue.\nWhich Role is intended to detect this problem?\n> ",
+        .answers = &.{"integrity"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 25;
+    dw.write("Fun fact: The Integrity Role will also halt ScryptKyddy when an Integrity Role reports failure to protect your system.\n");
+
+    if (try (Question {
+        .prompt = "07: You wish to install a plain text document from a remote server at the LAN server path `http://192.168.1.10/remote-document.txt`. You decide you do not need to verify its contents or make it executable, but do need to make a shortcut to it.\nWhich Role is not necessary for the Scrypt in the Catalogue to require?\n> ",
+        .answers = &.{"integrity"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 25;
+    dw.write("Note: As such, you would need Fetch, Install, and Link Roles.\n");
+
+    if (try (Question {
+        .prompt = "08: The developer of esteemed image editing program `GraphicDesignIsMyPassion` was originally distributed as a Scrypt containing an uncompressed executable. However, the developer decided to change distribution to move the executable inside a ZIP archive.\nIf the Scrypt is obtainable by the same methods as before the change, which Role needs an Actor capable of handling the new file format?\n> ",
+        .answers = &.{"install"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 25;
+
+    dw.write("09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to an executable file.\n");
+    if (try (Question {
+        .prompt = "A) What is the Scrypt name?\n",
+        .answers = &.{"penguin"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 5;
+
+    if (try (Question {
+        .prompt = "B) Which Role obtains the .tar.gz file from the FTP server?",
+        .answers = &.{"fetch"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 5;
+
+    if (try (Question {
+        .prompt = "C) Which Role verifies the checksum?",
+        .answers = &.{"integrity"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 5;
+
+    if (try (Question {
+        .prompt = "D) Which Role extracts the contents?",
+        .answers = &.{"install"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 5;
+
+    if (try (Question {
+        .prompt = "E) Which Role creates the symlink?",
+        .answers = &.{"link"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 5;
+
+    if (try (Question {
+        .prompt = "F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from an FTP server.\nConstruct a sequence of steps (letters in sequence, e.g., abc) you would need to take so that you could install `penguin`, beginning with the current configuration.\na: Install the .tar.gz Install Actor using ScryptKyddy\nb: Install `penguin` using ScryptKyddy\nc: Install another ZIP-extracting Actor using ScryptKyddy\nd: Obtain an FTP Fetch Actor through an available Catalogue\ne: Modify ScryptKyddy source code to support FTP\n> ",
+        .answers = &.{"dab"},
+        .dw = dw,
+    }).until_correct(init.io)) points.* += 50;
 }
