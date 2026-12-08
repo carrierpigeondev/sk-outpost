@@ -110,7 +110,9 @@ pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !voi
         \\Your flags will be in the format similar to sk{c8e1b57f80b99ef92d4271cef550847d} where 'sk' prefixes a random MD5 hash betwixt curly
         \\Answer each question with the full flag, including the prefix and braces.
         \\
-        \\
+        \\Note: On Windows, append a .exe to each the program Scrypt names (i.e., "penguin" becomes "penguin.exe")
+        \\Note: On Windows, AFTER YOU RUN !bootstrap, you MUST install the Actor "windows-shortcut-actor.exe" from "extra-actors" Catalogue (remember the suffix).
+        \\Otherwise, you will receive an ActorNotDefined error at Install even if you get a success message (most likely indicating that the Fetch worked).
     );
 
     dw.write("Press enter to continue...");
