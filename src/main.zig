@@ -27,7 +27,7 @@ pub fn correct(dw: DelayedWriteStruct, points: *usize, amount: usize) !void {
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
-    var ms_delay: i64 = 5;
+    var ms_delay: i64 = 45;
     if (argv.len > 1) {
         ms_delay = try std.fmt.parseInt(i64, argv[1], 10);
     }
@@ -117,7 +117,7 @@ pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !voi
     try dwrite.wait_on_user(init.io);
 
     if (try (Question {
-        .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (url goes here). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n\n(Hint: you need to install ScryptKyddy, run the !boostrap Directive, setup your environment, analyze the default Catalogue to find the name of the Catalogue containing 'penguin' by the given source URL, install that with ScryptKyddy and the proper prefix, then install penguin and run it.\n> ",
+        .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/master/external/outpost-catalogue.toml). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n\n(Hint: you need to install ScryptKyddy, run the !boostrap Directive, setup your environment, analyze the default Catalogue to find the name of the Catalogue containing 'penguin' by the given source URL, install that with ScryptKyddy and the proper prefix, then install penguin and run it.\n> ",
         .answers = &.{"sk{2b9aafdb63ea2ae0970630e62e445677}"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 100);
