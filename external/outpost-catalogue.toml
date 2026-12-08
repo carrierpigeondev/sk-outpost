@@ -1,6 +1,6 @@
 [[scrypts]]
     id = "penguin"
-    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/main/external/penguin/penguin"
+    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/master/external/penguin/penguin"
     [[scrypts.roles]]
         role = "fetch"
         actor = "http-actor"
@@ -13,7 +13,7 @@
 
 [[scrypts]]
     id = "penguin.exe"
-    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/main/external/penguin/penguin.exe"
+    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/master/external/penguin/penguin.exe"
     [[scrypts.roles]]
         role = "fetch"
         actor = "http-actor"
