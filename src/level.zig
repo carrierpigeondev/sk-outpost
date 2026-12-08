@@ -43,13 +43,13 @@ pub const Level = enum(u8) {
     }
 };
 
-pub fn check_if_reward(previous: usize, current: usize, dw: DelayedWriteStruct) !void {
+pub fn checkRewards(previous: usize, current: usize, dw: DelayedWriteStruct) !void {
     var buffer: [1024]u8 = undefined;
     for (std.meta.tags(Level)) |l| {
         if (previous < l.required() and current >= l.required()) {
             dw.write(try std.fmt.bufPrint(&buffer, "\nCongratulations! You have been rewarded with the {s} Level!\n\n", .{l.name()}));
 
-            dw.write(l.reward());
+            try std.Io.File.stdout().writeStreamingAll(dw.io, l.reward());
             dw.write("\n");
         }
     }

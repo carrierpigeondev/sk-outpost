@@ -1,0 +1,25 @@
+[[scrypts]]
+    id = "penguin"
+    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/main/external/penguin/penguin"
+    [[scrypts.roles]]
+        role = "fetch"
+        actor = "http-actor"
+    [[scrypts.roles]]
+        role = "install"
+        actor = "single-file-write-actor"
+    [[scrypts.roles]]
+        role = "link"
+        actor = "symlink-actor"
+
+[[scrypts]]
+    id = "penguin.exe"
+    source = "https://raw.githubusercontent.com/carrierpigeondev/sk-outpost/refs/heads/main/external/penguin/penguin.exe"
+    [[scrypts.roles]]
+        role = "fetch"
+        actor = "http-actor"
+    [[scrypts.roles]]
+        role = "install"
+        actor = "single-file-write-actor"
+    [[scrypts.roles]]
+        role = "link"
+        actor = "windows-shortcut-actor.exe"

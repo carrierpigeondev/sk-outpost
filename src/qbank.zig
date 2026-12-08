@@ -41,8 +41,7 @@ pub const Question = struct {
 
     pub fn check(self: Question, given: []const u8) bool {
         for (self.answers) |target| {
-            if (std.ascii.eqlIgnoreCase(given, target))
-                return true;
+            if (std.ascii.findIgnoreCase(given, target) != null) return true;
         }
         return false;
     }

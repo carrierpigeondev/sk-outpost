@@ -3,6 +3,7 @@ const dwrite = @import("dwrite.zig");
 const DelayedWriteStruct = dwrite.DelayedWriteStruct;
 const qbank = @import("qbank.zig");
 const Question = qbank.Question;
+const Level = @import("level.zig");
 
 // todo: not impl;
 //
@@ -16,14 +17,17 @@ const Question = qbank.Question;
 // 3.02; 
 
 pub fn correct(dw: DelayedWriteStruct, points: *usize, amount: usize) !void {
+    const previous = points.*;
     points.* += amount;
     var buffer: [1024]u8 = undefined;
-    dw.write(try std.fmt.bufPrint(&buffer, "Correct! You earned {} points :)\n", .{points.*}));
+    dw.write(try std.fmt.bufPrint(&buffer, "Correct! You have earned {} points :)\n", .{points.*}));
+
+    try Level.checkRewards(previous, points.*, dw);
 }
 
 pub fn main(init: std.process.Init) !void {
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
-    var ms_delay: i64 = 50;
+    var ms_delay: i64 = 5;
     if (argv.len > 1) {
         ms_delay = try std.fmt.parseInt(i64, argv[1], 10);
     }
@@ -44,6 +48,7 @@ pub fn main(init: std.process.Init) !void {
 
     const chapters = .{
         ch01,
+        ch02,
     };
 
     var buffer: [1024]u8 = undefined;
@@ -77,26 +82,51 @@ pub fn main(init: std.process.Init) !void {
 }
 
 pub fn ch02(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
-    dw.write("Welcome to chapter 2 of the ScryptKyddy Interactive Tutorial! :)\n");
+    dw.write(
+        \\Welcome to chapter 2 of the ScryptKyddy Interactive Tutorial! :)
+        \\
+        \\ScryptKyddy is available in its GitHub repository, built for a few platforms. You can download the standalone executable for your system here:
+        \\https://github.com/carrierpigeondev/scryptkyddy/releases
+        \\
+        \\Because ScryptKyddy is solely a command-line program, you will need to open a terminal in the directory where the executable you downloaded is located.
+        \\
+        \\(Note, replaced <sk> with the name of the executable you downloaded in the commands that follow.)
+        \\
+        \\ScryptKyddy is built so that its usage syntax is very simple. To install an available Scrypt, simply run "<sk> (Scrypt Name)".
+        \\For instance, "<sk> penguin" to install the penguin Scrypt if and only if it is available.
+        \\
+        \\However, some Scrypts require suffixes in order to let ScryptKyddy know what kind of Scrypt it is. This is applicable to Actors and to Catalogues.
+        \\Actors require the @Actor suffix and Catalogues require the @Catalogue suffix (it is case sensitive).
+        \\
+        \\ScryptKyddy automatically refreshes what Scrypts are available to it based on installed Catalogues each time the program is run.
+        \\
+        \\ScryptKyddy, however, also has special usages called Directives, using the syntax "<sk> !(Directive)". Note the leading ! before the beginning of the Directive.
+        \\
+        \\The most important one for you right now is the !bootstrap Directive, run with "<sk> !bootstrap". These are case sensitive (must be lowercase).
+        \\
+        \\The !bootstrap Directive will direct you on setting up your environment and will also setup the default Catalogue for you.
+        \\
+        \\This part of the interactive tutorial will require you to report flags from program output, setting up ScryptKyddy in such ways to access the programs.
+        \\Your flags will be in the format similar to sk{c8e1b57f80b99ef92d4271cef550847d} where 'sk' prefixes a random MD5 hash betwixt curly
+        \\Answer each question with the full flag, including the prefix and braces.
+        \\
+        \\
+    );
 
-    dw.write("(Instructions to download ScryptKyddy)\n");
-    dw.write("(Similar expository information for actually doing things like `scryptkyddy !bootstrap` and `scryptkyddy program` or `scryptkyddy catalogue@Catalogue`-- add after checkin, before critique)\n");
-
-    dw.write("This part of the interactive tutorial will require you to report flags from program output, setting up ScryptKyddy in such ways to access the programs.\n");
-    dw.write("Your flags will be in the format similar to sk{c8e1b57f80b99ef92d4271cef550847d} where 'sk' prefixes a random MD5 hash betwixt curly braces.\n");
-    dw.write("Answer each question with the full flag, including the prefix and braces.\n");
+    dw.write("Press enter to continue...");
+    try dwrite.wait_on_user(init.io);
 
     if (try (Question {
-        .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (url goes here). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n> ",
+        .prompt = "01: Provided by the default Catalogue, itself provided after !bootstrap, is a remote Catalogue with the source URL (url goes here). This Catalogue provides a program called 'penguin'.\nInstall this program and run it to receive the flag.\n\n(Hint: you need to install ScryptKyddy, run the !boostrap Directive, setup your environment, analyze the default Catalogue to find the name of the Catalogue containing 'penguin' by the given source URL, install that with ScryptKyddy and the proper prefix, then install penguin and run it.\n> ",
         .answers = &.{"sk{2b9aafdb63ea2ae0970630e62e445677}"},
         .dw = dw,
-    }).until_correct(init.io)) try correct(dw, points, 10);
+    }).until_correct(init.io)) try correct(dw, points, 100);
 
-    if (try (Question {
-        .prompt = "02: Now that you've added the Outpost Catalogue, you also have a program available called 'bakdoor'. Installing this program may result in an error due to a misconfiguration in Integrity role of the Catalogue itself. Correct your local version of the Catalogue so that the program installs.\nInstall this program and run it to receive the flag.\n>  ",
-        .answers = &.{"sk{8a608b584168c1b3bce359856b6f0f17}"},
-        .dw = dw,
-    }).until_correct(init.io)) try correct(dw, points, 10);
+    // if (try (Question {
+    //     .prompt = "02: Now that you've added the Outpost Catalogue, you also have a program available called 'bakdoor'. Installing this program may result in an error due to a misconfiguration in Integrity role of the Catalogue itself. Correct your local version of the Catalogue so that the program installs.\nInstall this program and run it to receive the flag.\n>  ",
+    //     .answers = &.{"sk{8a608b584168c1b3bce359856b6f0f17}"},
+    //     .dw = dw,
+    // }).until_correct(init.io)) try correct(dw, points, 10);
 }
 
 pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !void {
@@ -186,39 +216,39 @@ pub fn ch01(points: *usize, dw: DelayedWriteStruct, init: std.process.Init) !voi
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 25);
 
-    dw.write("09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to an executable file.\n");
+    dw.write("09: You wish to distribute a program called `penguin`. It is distributed as a .tar.gz archive on a remote FTP server. You also want to verify that the archive matches a known checksum, extract its contents, and create a symlink to an executable file.\n(Multi-part question)\n");
     if (try (Question {
-        .prompt = "A) What is the Scrypt name?\n",
+        .prompt = "A) What is the Scrypt name?\n> ",
         .answers = &.{"penguin"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "B) Which Role verifies the checksum?",
+        .prompt = "B) Which Role verifies the checksum?\n> ",
         .answers = &.{"integrity"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "C) Which Role obtains the .tar.gz file from the FTP server?",
+        .prompt = "C) Which Role obtains the .tar.gz file from the FTP server?\n> ",
         .answers = &.{"fetch"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "D) Which Role creates the symlink?",
+        .prompt = "D) Which Role creates the symlink?\n> ",
         .answers = &.{"link"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "E) Which Role extracts the contents?",
+        .prompt = "E) Which Role extracts the contents?\n> ",
         .answers = &.{"install"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 5);
 
     if (try (Question {
-        .prompt = "F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from an FTP server.\nConstruct a sequence of steps (letters in sequence, e.g., abc) you would need to take so that you could install `penguin`, beginning with the current configuration.\na: Install the .tar.gz Install Actor using ScryptKyddy\nb: Install `penguin` using ScryptKyddy\nc: Install another ZIP-extracting Actor using ScryptKyddy\nd: Obtain an FTP Fetch Actor through an available Catalogue\ne: Modify ScryptKyddy source code to support FTP\n> ",
+        .prompt = "F) Say you only have a ZIP extracting Actor. The same FTP server provides a .tar.gz extracting Actor which properly implements the suitable Role as expected. However, you also do not have an Actor that can retrieve contents from an FTP server.\nConstruct a sequence of steps (letters in sequence, e.g., abc; you will not use all of them) you would need to take so that you could install `penguin`, beginning with the current configuration.\na: Install the .tar.gz Install Actor using ScryptKyddy\nb: Install `penguin` using ScryptKyddy\nc: Install another ZIP-extracting Actor using ScryptKyddy\nd: Obtain an FTP Fetch Actor through an available Catalogue\ne: Modify ScryptKyddy source code to support FTP\n> ",
         .answers = &.{"dab"},
         .dw = dw,
     }).until_correct(init.io)) try correct(dw, points, 50);

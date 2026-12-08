@@ -1,0 +1,28 @@
+    __..----------------..__
+ .-'    __..--------..__    ''--._
+(____.-'       __       ''--._    \
+ '-.________.-'  ''--..______.'    \
+      _.-'|||||''-._.-""""-._      /
+    .'  |||||||   /  .  .    '-._.'
+   /   |||||||   |  .   .   .   \   \ |
+  |   |||||||    |   .     .     \.-'""-.
+   \   |||||      \    .        /  .--.  \__
+    '._|||||__     '._       __/  /####\   _>
+       '------\       '-----'  | |######| |
+          /    \     /    \    |  \####/  /
+         /      \   /      \    '._'--'_.'
+        /        \_/        \      '---'
+       /          |          \
+      /           |           \
+    _/            |            \_
+  _/              |              \_
+                  |
+                 _|
+
+the inquisitive fruitfly ^^^
+fun fact: these little guys have about 139,000 neurons
+in 2024 google mapped their entire brains and it was open sourced for anyone to download
+
+as such, i was considering adding a simulated fruitfly brain that lived hundreds of thousands of years in a matrix in a
+background process while scryptkyddy runs, but decided against it because i do not condone man made horrors beyond our
+comprehension.
